@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    container_name: pg_dev
+    environment:
+      POSTGRES_USER: admin123
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: neondb
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin123"]
+      interval: 5s
+      retries: 5
+      timeout: 5s
+
+  app:
+    build: ./app
+    container_name: glassfish_app
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/neondb
+      DB_USER: admin123
+      DB_PASSWORD: secret
+    stdin_open: true
+    tty: true
